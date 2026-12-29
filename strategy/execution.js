@@ -2,16 +2,16 @@
 import { SYMBOLS } from './universe.js';
 import { clip, dot } from './posterior.js';
 
-const REF_CALM = 0.62;
+const REF_CALM = 0.63;
 const REF_STRESS = 0.38;
 const GAMMA = 26.5;
 const SYNC_GAMMA = 14;
-const JS_MULT = 0.85;
+const JS_MULT = 1.0;
 const FEE_MULT = 1.25;
-const BAND = 1.7;
+const BAND = 2.2;
 const STEP_DAY = 0.88;
-const STEP_INIT = 0.8;
-const HEAD_ANCHOR = 0.2;
+const STEP_INIT = 0.5;
+const HEAD_ANCHOR = 0.3;
 const DAY_MS = 86400000;
 
 const gross = w => {
@@ -66,7 +66,7 @@ function constrained(problem) {
 
 function objective(f, d, costs, prev, direction, isInit, dayFloat) {
   const refW = REF_CALM + f.stress * (REF_STRESS - REF_CALM);
-  let gamma = (f.uncertain ? GAMMA : SYNC_GAMMA) * (1 + 1.5 * f.stress) / clip(1 + f.trend, 0.7, 1.3);
+  let gamma = (f.uncertain ? GAMMA : SYNC_GAMMA) * (1 + 1.25 * f.stress) / clip(1 + f.trend, 0.7, 1.3);
   gamma *= clip((f.ratio / 1.65) ** (0.75 * f.stress), 0.6, 1.5);
   const v = new Array(8);
   for (let i = 0; i < 8; i++) {
@@ -83,15 +83,15 @@ function objective(f, d, costs, prev, direction, isInit, dayFloat) {
   // Gate the spread tilt by its estimated signal-to-noise ratio.
   const strength = clip(Math.abs(f.pair) / f.pairScale - 1.75, 0, 1);
   const tilt = 0.2 * f.pair * strength;
-  a[2] += tilt;
-  a[5] -= tilt;
+  a[2] -= tilt;
+  a[5] += tilt;
   const projection = dot(a, beta) / dot(beta, beta);
   const factorVariance = 0;
   const referenceBeta = dot(d, beta);
   for (let i = 0; i < 8; i++) {
     const signal = (a[i] - projection * beta[i]) / (0.00008 + v[i] * 0.04);
     direction[i] = Math.tanh(signal + (prev[i] * 8 + 0.5 * direction[i]));
-    a[i] += 0.42e-4 * direction[i] + refW * factorVariance * beta[i] * referenceBeta;
+    a[i] += 0.45e-4 * direction[i] + refW * factorVariance * beta[i] * referenceBeta;
   }
   return { a, v, beta, fees, prev, factorVariance };
 }
