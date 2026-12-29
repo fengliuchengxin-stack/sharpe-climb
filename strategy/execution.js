@@ -2,13 +2,13 @@
 import { SYMBOLS } from './universe.js';
 import { clip, dot } from './posterior.js';
 
-const REF_CALM = 0.57;
+const REF_CALM = 0.62;
 const REF_STRESS = 0.38;
 const GAMMA = 26.5;
-const SYNC_GAMMA = 22.5;
-const JS_MULT = 1.35;
+const SYNC_GAMMA = 14;
+const JS_MULT = 0.85;
 const FEE_MULT = 1.25;
-const BAND = 1.4;
+const BAND = 1.7;
 const STEP_DAY = 0.88;
 const STEP_INIT = 0.8;
 const HEAD_ANCHOR = 0.2;
@@ -86,12 +86,12 @@ function objective(f, d, costs, prev, direction, isInit, dayFloat) {
   a[2] += tilt;
   a[5] -= tilt;
   const projection = dot(a, beta) / dot(beta, beta);
-  const factorVariance = 0.7 * gamma * f.mv ** 2;
+  const factorVariance = 0;
   const referenceBeta = dot(d, beta);
   for (let i = 0; i < 8; i++) {
     const signal = (a[i] - projection * beta[i]) / (0.00008 + v[i] * 0.04);
-    direction[i] = Math.tanh(signal + (prev[i] * 15 + 0.5 * direction[i]));
-    a[i] += 0.34e-4 * direction[i] + refW * factorVariance * beta[i] * referenceBeta;
+    direction[i] = Math.tanh(signal + (prev[i] * 8 + 0.5 * direction[i]));
+    a[i] += 0.42e-4 * direction[i] + refW * factorVariance * beta[i] * referenceBeta;
   }
   return { a, v, beta, fees, prev, factorVariance };
 }
